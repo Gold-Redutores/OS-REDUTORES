@@ -1,441 +1,371 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INPASA Parada SINOP | Comparativo Redutores e Motores</title>
-  <link rel="icon" href="data:," />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <meta charset="UTF-8">
+    <title>Relatório de Manutenção - Gold Redutores</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; margin: 20px; color: #003366; background-color: #fff; }
+        .header { text-align: center; border-bottom: 3px solid #ed1c24; padding-bottom: 10px; margin-bottom: 10px; }
+        .header h2 { margin: 0; font-size: 24px; text-transform: uppercase; }
+        .section { background: #d9d9d9; padding: 6px; margin-top: 15px; font-weight: bold; text-align: center; border: 1px solid #333; text-transform: uppercase; font-size: 13px; }
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 0; }
+        table, th, td { border: 1px solid #333; }
+        td { padding: 6px; font-size: 11px; vertical-align: middle; }
+        th { background: #eee; padding: 8px; font-size: 11px; text-align: center; color: #003366; }
+        input[type="text"], input[type="number"], textarea { width: 98%; border: none; outline: none; background: transparent; font-size: 11px; color: #000; }
 
-  <style>
-    :root {
-      --bg-color:#0f172a;
-      --primary:#3b82f6;
-      --secondary:#10b981;
-      --accent:#f59e0b;
-      --danger:#ef4444;
-      --text:#f8fafc;
-      --text-muted:#94a3b8;
-      --border:#334155;
-      --radius:16px;
-    }
+        .checkbox-container { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .checkbox-container input { width: auto; margin: 0; }
 
-    * { margin:0; padding:0; box-sizing:border-box; }
+        .autocomplete-wrapper { position: relative; overflow: visible !important; }
+        .suggestions {
+            position: absolute; background: white; border: 2px solid #333;
+            width: 100%; z-index: 99999; max-height: 250px; overflow-y: auto;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.3); display: none; left: 0; top: 100%;
+        }
+        .suggestion-item { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee; color: #000; text-align: left; }
+        .suggestion-item:hover { background-color: #ed1c24; color: white; }
 
-    body {
-      font-family:'Outfit',sans-serif;
-      background-color:var(--bg-color);
-      color:var(--text);
-      min-height:100vh;
-      background-image:
-        radial-gradient(circle at 15% 50%, rgba(59,130,246,.15) 0%, transparent 50%),
-        radial-gradient(circle at 85% 30%, rgba(16,185,129,.15) 0%, transparent 50%);
-      background-attachment:fixed;
-    }
+        .foto-upload-container { text-align: center; padding: 15px; background: #f4f4f4; border: 2px dashed #ccc; margin: 10px 0; border-radius: 5px; }
+        .foto-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+        .foto-item { border: 1px solid #333; padding: 8px; text-align: center; background: #fff; position: relative; page-break-inside: avoid; display: flex; flex-direction: column; }
+        .foto-preview { max-width: 100%; height: auto; max-height: 300px; object-fit: contain; margin-bottom: 8px; }
 
-    header {
-      padding:2rem 5%;
-      border-bottom:1px solid var(--border);
-      background:rgba(15,23,42,.88);
-      display:grid;
-      grid-template-columns:1fr auto 1fr;
-      align-items:center;
-      gap:1rem;
-    }
+        .btn-remove { position: absolute; top: 5px; right: 5px; background: #ed1c24; color: white; border: none; cursor: pointer; padding: 3px 10px; font-weight: bold; border-radius: 3px; z-index: 10; }
 
-    .logo-area { text-align:center; }
-    .logo-area h1 {
-      font-family:'Space Grotesk',sans-serif;
-      font-size:2.2rem;
-      background:linear-gradient(135deg,#60a5fa,#a78bfa);
-      -webkit-background-clip:text;
-      -webkit-text-fill-color:transparent;
-    }
-    .logo-area p { color:var(--text-muted); margin-top:6px; }
+        /* Estilos de Assinatura */
+        .signature-pad { border: 1px solid #eee; background: #fff; width: 95%; height: 80px; cursor: crosshair; touch-action: none; }
+        .name-input { border-bottom: 1px dashed #ccc !important; width: 90%; margin-bottom: 5px; text-align: center; font-weight: bold; text-transform: uppercase; }
 
-    .brand-logo {
-      justify-self:end;
-      max-height:70px;
-      background:rgba(255,255,255,.96);
-      padding:8px 14px;
-      border-radius:12px;
-      box-shadow:0 8px 24px rgba(0,0,0,.2);
-    }
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 40px; padding-bottom: 50px; }
+        .btn-action { padding: 12px 20px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; color: white; transition: 0.3s; }
 
-    .stats {
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-      gap:1.5rem;
-      padding:2rem 5%;
-    }
-
-    .stat-card {
-      background:rgba(30,41,59,.65);
-      border:1px solid var(--border);
-      border-radius:var(--radius);
-      padding:1.5rem;
-      position:relative;
-      overflow:hidden;
-    }
-
-    .stat-card::before {
-      content:"";
-      position:absolute;
-      top:0;
-      left:0;
-      width:100%;
-      height:4px;
-    }
-
-    .stat-card:nth-child(1)::before { background:var(--primary); }
-    .stat-card:nth-child(2)::before { background:var(--secondary); }
-    .stat-card:nth-child(3)::before { background:var(--accent); }
-    .stat-card:nth-child(4)::before { background:var(--danger); }
-
-    .stat-title {
-      color:var(--text-muted);
-      text-transform:uppercase;
-      font-size:.9rem;
-      letter-spacing:1px;
-      margin-bottom:.5rem;
-    }
-
-    .stat-value {
-      font-family:'Space Grotesk',sans-serif;
-      font-size:2.5rem;
-      font-weight:700;
-    }
-
-    main { padding:0 5% 3rem; }
-
-    .controls {
-      display:flex;
-      gap:1rem;
-      margin-bottom:1.5rem;
-      flex-wrap:wrap;
-    }
-
-    .search-bar { flex:1; min-width:280px; }
-
-    input, select {
-      width:100%;
-      padding:1rem 1.5rem;
-      border-radius:30px;
-      border:1px solid var(--border);
-      background:rgba(30,41,59,.8);
-      color:var(--text);
-      font-family:inherit;
-      font-size:1rem;
-      outline:none;
-    }
-
-    select { width:auto; min-width:190px; cursor:pointer; }
-
-    .table-container {
-      background:rgba(30,41,59,.65);
-      border:1px solid var(--border);
-      border-radius:var(--radius);
-      overflow-x:auto;
-    }
-
-    table {
-      width:100%;
-      border-collapse:collapse;
-      min-width:950px;
-      text-align:left;
-    }
-
-    th {
-      background:rgba(15,23,42,.95);
-      padding:1rem 1.25rem;
-      color:#b7d5ff;
-      text-transform:uppercase;
-      font-size:.85rem;
-      letter-spacing:1px;
-      border-bottom:1px solid var(--border);
-    }
-
-    td {
-      padding:1rem 1.25rem;
-      border-bottom:1px solid rgba(51,65,85,.5);
-      vertical-align:middle;
-    }
-
-    tr:hover td { background:rgba(255,255,255,.03); }
-
-    .badge {
-      display:inline-block;
-      padding:.4rem .8rem;
-      border-radius:20px;
-      font-size:.85rem;
-      font-weight:700;
-      white-space:nowrap;
-    }
-
-    .tipo-me { background:rgba(59,130,246,.12); color:#93c5fd; border:1px solid rgba(59,130,246,.35); }
-    .tipo-re { background:rgba(16,185,129,.12); color:#6ee7b7; border:1px solid rgba(16,185,129,.35); }
-    .tipo-vrl, .tipo-vlr { background:rgba(245,158,11,.12); color:#fbbf24; border:1px solid rgba(245,158,11,.35); }
-
-    .pot-vazia { color:#fca5a5; font-style:italic; }
-    .check-wrap { display:flex; justify-content:center; align-items:center; }
-    .os-check { width:18px; height:18px; accent-color:#10b981; cursor:pointer; }
-
-    .footer-info {
-      color:var(--text-muted);
-      text-align:right;
-      margin:.9rem 0 0;
-    }
-
-    #no-results, #load-error {
-      display:none;
-      text-align:center;
-      padding:3rem;
-      color:var(--text-muted);
-    }
-
-    #load-error {
-      color:#fca5a5;
-    }
-
-    @media (max-width:900px) {
-      header { grid-template-columns:1fr; }
-      .brand-logo { justify-self:center; }
-      select { width:100%; }
-      .controls { flex-direction:column; }
-    }
-  </style>
+        @media print {
+            .no-print { display: none !important; }
+            body { padding: 0; margin: 0; }
+            .signature-pad { border: none; }
+        }
+    </style>
 </head>
-
 <body>
-  <header>
-    <div></div>
-    <div class="logo-area">
-      <h1>INPASA Parada SINOP</h1>
-      <p>Comparativo Redutores e Motores</p>
-    </div>
-    <div>
-      <img class="brand-logo" src="GOLD REDUTORES.JPG" alt="Gold Redutores">
-    </div>
-  </header>
 
-  <section class="stats">
-    <div class="stat-card">
-      <div class="stat-title">Total de registros</div>
-      <div class="stat-value" id="totalRegistros">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">Motores ME</div>
-      <div class="stat-value" id="totalME">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">Redutores RE</div>
-      <div class="stat-value" id="totalRE">0</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-title">Redutores VRL/VLR</div>
-      <div class="stat-value" id="totalVRL">0</div>
-    </div>
-  </section>
-
-  <main>
-    <div class="controls">
-      <input class="search-bar" id="searchInput" type="text" placeholder="Pesquisar por tipo, tag, descrição ou potência..." />
-      <select id="tipoFilter">
-        <option value="TODOS">Tipo: Todos</option>
-        <option value="ME">Tipo: ME</option>
-        <option value="RE">Tipo: RE</option>
-        <option value="VRL">Tipo: VRL/VLR</option>
-      </select>
-      <select id="potFilter">
-        <option value="TODOS">Potência: Todas</option>
-        <option value="COM">Com potência</option>
-        <option value="SEM">Sem potência</option>
-      </select>
+    <div class="header">
+        <h2>RELATÓRIO DE MANUTENÇÃO PREVENTIVA</h2>
+        <div style="margin-top: 10px;">
+            <label style="font-weight: bold;">Nº ORDEM DE SERVIÇO: </label>
+            <input type="text" id="input-os" style="width: 150px; border-bottom: 2px solid #ed1c24; text-align: center; font-weight: bold; font-size: 18px;" placeholder="Ex: 5449" oninput="buscarDadosOS()">
+        </div>
     </div>
 
-    <div class="table-container">
-      <table>
+    <div class="no-print" style="text-align: center;">
+        <span id="db-status" style="font-size: 12px; font-weight: bold; color: orange;">⏳ Sincronizando com GitHub...</span>
+    </div>
+
+    <div class="section">DADOS DO CLIENTE E EQUIPAMENTO</div>
+    <table>
+        <tr>
+            <td colspan="2"><label><strong>Cliente:</strong></label> <input type="text" id="campo-cliente"></td>
+            <td colspan="2"><label><strong>Data:</strong></label> <span id="data-atual" style="font-weight: bold;"></span></td>
+        </tr>
+        <tr>
+            <td><label><strong>Equipamento:</strong></label> <input type="text" id="campo-redutor"></td>
+            <td><label><strong>Redução:</strong></label> <input type="text" id="campo-reducao" placeholder="Ex: 1:40"></td>
+            <td colspan="2"><label><strong>Série:</strong></label> <input type="text" id="campo-serie"></td>
+        </tr>
+    </table>
+
+    <div class="section">ANÁLISES FOTOGRÁFICAS</div>
+    <div class="foto-upload-container no-print">
+        <label style="font-weight: bold; display: block; margin-bottom: 5px;">📸 ADICIONAR FOTOS</label>
+        <input type="file" accept="image/*" multiple onchange="previewFotos(event)">
+    </div>
+    <div id="container-fotos" class="foto-container"></div>
+
+    <div class="section">PEÇAS NECESSÁRIAS PARA EXECUÇÃO</div>
+    <table>
         <thead>
-          <tr>
-            <th>Tipo</th>
-            <th>Tag</th>
-            <th>Descrição do equipamento</th>
-            <th>Potência HP</th>
-            <th>OS Executada</th>
-          </tr>
+            <tr>
+                <th style="width: 85%;">Descrição da Peça (Busca Global: termo % termo)</th>
+                <th style="width: 15%;">Qtd</th>
+            </tr>
         </thead>
-        <tbody id="equipTable"></tbody>
-      </table>
-      <div id="no-results">Nenhum equipamento encontrado para o filtro selecionado.</div>
-      <div id="load-error">Não foi possível carregar a planilha. Confira se o arquivo <b>comparativo_redutores_motores_potencia.xlsx</b> está na mesma pasta do index.html no GitHub.</div>
+        <tbody id="tabela-pecas"></tbody>
+    </table>
+
+    <div class="section">RESUMO DE MÃO DE OBRA</div>
+    <table>
+        <tbody>
+            <tr><td>DESMONTAGEM DO EQUIPAMENTO</td><td><input type="number" step="0.5" class="hr-input" oninput="this.setAttribute('value', this.value); calcularTotal()"></td><td>SVG1192</td></tr>
+            <tr><td>DESCONTAMINACAO DE PECAS</td><td><input type="number" step="0.5" class="hr-input" oninput="this.setAttribute('value', this.value); calcularTotal()"></td><td>SVG1193</td></tr>
+            <tr><td>ANALISE E PERITAGEM EM PECAS</td><td><input type="number" step="0.5" class="hr-input" oninput="this.setAttribute('value', this.value); calcularTotal()"></td><td>SVG1194</td></tr>
+            <tr><td>MONTAGEM E AJUSTE DE FOLGAS</td><td><input type="number" step="0.5" class="hr-input" oninput="this.setAttribute('value', this.value); calcularTotal()"></td><td>SVG1210</td></tr>
+            <tr><td>TESTES FINAIS DO EQUIPAMENTO</td><td><input type="number" step="0.5" class="hr-input" oninput="this.setAttribute('value', this.value); calcularTotal()"></td><td>SVG1200</td></tr>
+        </tbody>
+        <tfoot>
+            <tr style="background:#f2f2f2; font-weight:bold;">
+                <td style="text-align: right; padding-right: 15px;">TOTAL DE HORAS TÉCNICAS:</td>
+                <td id="total-horas" style="text-align: center; color: #ed1c24; font-size: 14px;">0</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="section">CONCLUSÕES</div>
+    <textarea id="conclusoes" rows="5" style="width: 100%; border: 1px solid #333; margin-top: 5px; padding: 8px;" placeholder="Parecer técnico final..."></textarea>
+
+    <div style="margin-top: 30px;">
+        <table style="border: none;">
+            <tr>
+                <td style="border: 1px solid #333; padding: 0; background: #fafafa;">
+                    <div style="text-align: center; padding: 10px;">
+                        <input type="text" class="name-input" placeholder="NOME DO TÉCNICO (LEGÍVEL)">
+                        <div style="height: 90px; display: flex; align-items: center; justify-content: center;">
+                            <canvas id="pad-tecnico" class="signature-pad"></canvas>
+                        </div>
+                        <button class="no-print" onclick="limparAssinatura('pad-tecnico')" style="font-size: 9px; margin-top: 5px;">Limpar</button>
+                        <div style="border-top: 1px solid #333; margin-top: 5px; font-size: 10px; font-weight: bold; padding: 5px;">ASSINATURA DO TÉCNICO RESPONSÁVEL</div>
+                    </div>
+                </td>
+                <td style="border: 1px solid #333; padding: 0; background: #fafafa;">
+                    <div style="text-align: center; padding: 10px;">
+                        <input type="text" class="name-input" placeholder="NOME DO RESPONSÁVEL (LEGÍVEL)">
+                        <div style="height: 90px; display: flex; align-items: center; justify-content: center;">
+                            <canvas id="pad-empresa" class="signature-pad"></canvas>
+                        </div>
+                        <button class="no-print" onclick="limparAssinatura('pad-empresa')" style="font-size: 9px; margin-top: 5px;">Limpar</button>
+                        <div style="border-top: 1px solid #333; margin-top: 5px; font-size: 10px; font-weight: bold; padding: 5px;">ASSINATURA DO RESPONSÁVEL DA EMPRESA</div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="border: 1px solid #333; padding: 0; background: #fafafa;">
+                    <div style="text-align: center; padding: 10px;">
+                        <input type="text" class="name-input" placeholder="NOME DO RESPONSÁVEL INPASA (LEGÍVEL)" style="width: 50%;">
+                        <div style="height: 90px; display: flex; align-items: center; justify-content: center;">
+                            <canvas id="pad-inpasa" class="signature-pad" style="width: 60%;"></canvas>
+                        </div>
+                        <button class="no-print" onclick="limparAssinatura('pad-inpasa')" style="font-size: 9px; margin-top: 5px;">Limpar</button>
+                        <div style="border-top: 1px solid #333; margin-top: 5px; font-size: 10px; font-weight: bold; padding: 5px;">RESPONSÁVEL MANUTENÇÃO - INPASA</div>
+                    </div>
+                </td>
+            </tr>
+        </table>
     </div>
 
-    <div class="footer-info" id="contadorFiltro"></div>
-  </main>
+    <div class="btn-group no-print">
+        <button class="btn-action" style="background: #003366;" onclick="salvarHTML()">SALVAR ARQUIVO (.HTML)</button>
+        <button class="btn-action" style="background: #25d366;" onclick="enviarWhatsApp()">ENVIAR WHATSAPP</button>
+        <button class="btn-action" style="background: #ed1c24;" onclick="window.print()">GERAR PDF / IMPRIMIR</button>
+    </div>
 
-  <script>
-    const EXCEL_FILE = "comparativo_redutores_motores_potencia.xlsx";
-    const STORAGE_KEY = "inpasa_os_executada_comparativo_v1";
+    <script>
+        const URL_CSV_OS = 'https://raw.githubusercontent.com/Gold-Redutores/PRENCHIMENTO-OS-GOLD/main/dmsoser00000045.csv';
+        const URL_CSV_PRODUTOS = 'https://raw.githubusercontent.com/Gold-Redutores/PRENCHIMENTO-OS-GOLD/refs/heads/main/relalisatagemprodutosdetada.csv';
+        let dadosOS = [];
+        let listaProdutos = [];
 
-    let equipamentos = [];
-    let osExecutadas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        function parseCSV(text) {
+            return text.split(/\r?\n/).map(linha => {
+                return linha.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+            }).filter(l => l.length > 5);
+        }
 
-    function normalizeText(value) {
-      return String(value ?? "")
-        .trim()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toUpperCase();
-    }
+        async function carregarDados() {
+            const status = document.getElementById('db-status');
+            try {
+                const [resOS, resProd] = await Promise.all([fetch(URL_CSV_OS), fetch(URL_CSV_PRODUTOS)]);
+                dadosOS = parseCSV(await resOS.text());
+                listaProdutos = parseCSV(await resProd.text());
+                status.innerText = "✅ GitHub Sincronizado!";
+                status.style.color = "green";
+            } catch (e) {
+                status.innerText = "❌ Erro na sincronização.";
+                status.style.color = "red";
+            }
+        }
 
-    function getColumn(row, possibleNames) {
-      const keys = Object.keys(row);
-      for (const desired of possibleNames) {
-        const found = keys.find(k => normalizeText(k) === normalizeText(desired));
-        if (found) return row[found];
-      }
-      return "";
-    }
+        function buscarDadosOS() {
+            const osVal = document.getElementById('input-os').value.trim();
+            if (osVal.length < 3) return;
+            const linha = dadosOS.find(l => l[21] === osVal);
+            if (linha) {
+                const campos = { 'campo-serie': 23, 'campo-redutor': 24, 'campo-cliente': 26 };
+                for (let id in campos) {
+                    let input = document.getElementById(id);
+                    input.value = linha[campos[id]] || "";
+                    input.setAttribute('value', input.value);
+                }
+            }
+        }
 
-    function normalizeTipo(tipo) {
-      const t = normalizeText(tipo).replace(/[^A-Z]/g, "");
-      if (t === "VLR") return "VRL";
-      if (t === "VRL") return "VRL";
-      if (t === "RE") return "RE";
-      if (t === "ME") return "ME";
-      return t || "";
-    }
+        function criarLinhaPeca() {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="autocomplete-wrapper">
+                    <input type="text" class="input-nome-peca" placeholder="Busca global de peças...">
+                    <div class="suggestions"></div>
+                </td>
+                <td><input type="number" value="1" style="text-align:center;" oninput="this.setAttribute('value', this.value)"></td>
+            `;
+            const input = tr.querySelector('.input-nome-peca');
+            const sugestoes = tr.querySelector('.suggestions');
 
-    function normalizeTag(tag) {
-      return String(tag ?? "")
-        .trim()
-        .toUpperCase()
-        .replace(/^ME[-\s]*/,"")
-        .replace(/^RE[-\s]*/,"")
-        .replace(/^VRL[-\s]*/,"")
-        .replace(/^VLR[-\s]*/,"")
-        .replace(/\s+/g,"");
-    }
+            input.addEventListener('input', function() {
+                const busca = this.value.toLowerCase();
+                sugestoes.innerHTML = '';
+                if (busca.length < 2) { sugestoes.style.display = 'none'; return; }
+                const termos = busca.split('%').map(t => t.trim()).filter(t => t !== "");
 
-    function formatPotencia(value) {
-      const raw = String(value ?? "").trim();
-      if (!raw) return "";
-      return raw.replace(".", ",").replace(/\s*HP$/i, "");
-    }
+                const filtrados = listaProdutos.filter(p => {
+                    const linhaToda = p.join(" ").toLowerCase();
+                    return termos.every(t => linhaToda.includes(t));
+                }).slice(0, 15);
 
-    function rowId(item) {
-      return `${item.tipo}-${item.tag}`;
-    }
+                if (filtrados.length > 0) {
+                    sugestoes.style.display = 'block';
+                    filtrados.forEach(p => {
+                        const div = document.createElement('div');
+                        div.className = 'suggestion-item';
+                        div.innerText = p[22];
+                        div.onclick = () => {
+                            input.value = p[22];
+                            input.setAttribute('value', p[22]);
+                            sugestoes.style.display = 'none';
+                            const todasLinhas = document.querySelectorAll('#tabela-pecas tr');
+                            if (tr === todasLinhas[todasLinhas.length - 1]) criarLinhaPeca();
+                        };
+                        sugestoes.appendChild(div);
+                    });
+                } else { sugestoes.style.display = 'none'; }
+            });
+            document.getElementById('tabela-pecas').appendChild(tr);
+        }
 
-    async function carregarExcel() {
-      try {
-        const response = await fetch(EXCEL_FILE, { cache: "no-store" });
-        if (!response.ok) throw new Error("Arquivo Excel não encontrado.");
+        function previewFotos(e) {
+            for (let f of e.target.files) {
+                const r = new FileReader();
+                r.onload = ev => {
+                    const d = document.createElement('div');
+                    d.className = 'foto-item';
+                    d.innerHTML = `
+                        <button class="btn-remove no-print" onclick="this.parentElement.remove()">X</button>
+                        <img src="${ev.target.result}" class="foto-preview">
+                        <textarea rows="3" placeholder="Parecer..." oninput="this.innerHTML = this.value"></textarea>
+                    `;
+                    document.getElementById('container-fotos').appendChild(d);
+                };
+                r.readAsDataURL(f);
+            }
+        }
 
-        const buffer = await response.arrayBuffer();
-        const workbook = XLSX.read(buffer, { type: "array" });
-        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: "" });
+        function configurarAssinatura(id) {
+            const canvas = document.getElementById(id);
+            const ctx = canvas.getContext("2d");
+            let desenhando = false;
 
-        equipamentos = rows.map(row => {
-          const tipo = normalizeTipo(getColumn(row, ["TIPO", "TIPO TAG", "PREFIXO"]));
-          const tag = normalizeTag(getColumn(row, ["TAG", "TAG GERAL", "CTE"]));
-          const descricao = String(getColumn(row, [
-            "DESCRIÇÃO DO EQUIPAMENTO",
-            "DESCRICAO DO EQUIPAMENTO",
-            "DESCRIÇÃO",
-            "DESCRICAO",
-            "NOME DO EQUIPAMENTO",
-            "DESCRIÇÃO DA TAG",
-            "DESCRICAO DA TAG"
-          ]) ?? "").trim();
-          const potencia = formatPotencia(getColumn(row, [
-            "POTÊNCIA HP",
-            "POTENCIA HP",
-            "POTÊNCIA",
-            "POTENCIA",
-            "HP"
-          ]));
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
 
-          return { tipo, tag, descricao, potencia };
-        }).filter(item => item.tipo && item.tag);
+            function obterPos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return { x: clientX - rect.left, y: clientY - rect.top };
+            }
 
-        atualizarStats();
-        renderTabela();
-      } catch (error) {
-        console.error(error);
-        document.getElementById("load-error").style.display = "block";
-      }
-    }
+            function iniciar(e) {
+                desenhando = true;
+                const pos = obterPos(e);
+                ctx.beginPath();
+                ctx.moveTo(pos.x, pos.y);
+                if (e.cancelable) e.preventDefault();
+            }
 
-    function atualizarStats() {
-      document.getElementById("totalRegistros").textContent = equipamentos.length;
-      document.getElementById("totalME").textContent = equipamentos.filter(e => e.tipo === "ME").length;
-      document.getElementById("totalRE").textContent = equipamentos.filter(e => e.tipo === "RE").length;
-      document.getElementById("totalVRL").textContent = equipamentos.filter(e => e.tipo === "VRL").length;
-    }
+            function parar() {
+                desenhando = false;
+                ctx.beginPath();
+            }
 
-    function renderTabela() {
-      const search = normalizeText(document.getElementById("searchInput").value);
-      const tipoFiltro = document.getElementById("tipoFilter").value;
-      const potFiltro = document.getElementById("potFilter").value;
+            function mover(e) {
+                if (!desenhando) return;
+                const pos = obterPos(e);
+                ctx.lineWidth = 2;
+                ctx.lineCap = "round";
+                ctx.strokeStyle = "#000";
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+                if (e.cancelable) e.preventDefault();
+            }
 
-      let filtrados = equipamentos.filter(item => {
-        const texto = normalizeText(`${item.tipo} ${item.tag} ${item.descricao} ${item.potencia}`);
-        const matchSearch = !search || texto.includes(search);
-        const matchTipo = tipoFiltro === "TODOS" || item.tipo === tipoFiltro;
-        const matchPot =
-          potFiltro === "TODOS" ||
-          (potFiltro === "COM" && item.potencia) ||
-          (potFiltro === "SEM" && !item.potencia);
+            canvas.addEventListener("mousedown", iniciar);
+            canvas.addEventListener("mousemove", mover);
+            window.addEventListener("mouseup", parar);
+            canvas.addEventListener("touchstart", iniciar, { passive: false });
+            canvas.addEventListener("touchmove", mover, { passive: false });
+            canvas.addEventListener("touchend", parar);
+        }
 
-        return matchSearch && matchTipo && matchPot;
-      });
+        function limparAssinatura(id) {
+            const canvas = document.getElementById(id);
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
 
-      filtrados.sort((a,b) => {
-        const tipoOrder = { ME:1, RE:2, VRL:3 };
-        return (tipoOrder[a.tipo] || 9) - (tipoOrder[b.tipo] || 9) || a.tag.localeCompare(b.tag, "pt-BR", { numeric:true });
-      });
+        function prepararHTML() {
+            document.querySelectorAll('input, textarea').forEach(i => {
+                if (i.type === "checkbox") {
+                    if (i.checked) i.setAttribute('checked', 'checked');
+                    else i.removeAttribute('checked');
+                } else {
+                    i.setAttribute('value', i.value);
+                    if (i.tagName === "TEXTAREA") i.innerHTML = i.value;
+                }
+            });
+            return "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        }
 
-      const tbody = document.getElementById("equipTable");
-      tbody.innerHTML = filtrados.map(item => {
-        const id = rowId(item);
-        const checked = osExecutadas[id] ? "checked" : "";
-        const tipoClass = item.tipo === "ME" ? "tipo-me" : item.tipo === "RE" ? "tipo-re" : "tipo-vrl";
-        const potenciaHtml = item.potencia ? `${item.potencia} HP` : `<span class="pot-vazia"> </span>`;
+        function salvarHTML() {
+            const os = document.getElementById('input-os').value || "SN";
+            const cliente = document.getElementById('campo-cliente').value || "RELATORIO";
+            const blob = new Blob([prepararHTML()], { type: 'text/html' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `OS_${os}_${cliente}.html`;
+            link.click();
+        }
 
-        return `
-          <tr>
-            <td><span class="badge ${tipoClass}">${item.tipo}</span></td>
-            <td><span class="badge ${tipoClass}">${item.tipo}-${item.tag}</span></td>
-            <td>${item.descricao}</td>
-            <td>${potenciaHtml}</td>
-            <td>
-              <div class="check-wrap">
-                <input class="os-check" type="checkbox" data-id="${id}" ${checked}>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
+        function enviarWhatsApp() {
+            const os = document.getElementById('input-os').value || "SN";
+            alert("Instrução: Clique em 'GERAR PDF', salve o arquivo e anexe no WhatsApp do cliente.");
+        }
 
-      document.getElementById("no-results").style.display = filtrados.length ? "none" : "block";
-      document.getElementById("contadorFiltro").textContent = `${filtrados.length} registro(s) exibido(s)`;
+        function calcularTotal() {
+            let inputs = document.getElementsByClassName('hr-input');
+            let total = 0;
+            for (let i = 0; i < inputs.length; i++) {
+                let valor = parseFloat(inputs[i].value);
+                if (!isNaN(valor)) total += valor;
+            }
+            document.getElementById('total-horas').innerText = total;
+        }
 
-      document.querySelectorAll(".os-check").forEach(check => {
-        check.addEventListener("change", e => {
-          osExecutadas[e.target.dataset.id] = e.target.checked;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(osExecutadas));
-        });
-      });
-    }
+        window.onload = () => {
+            document.getElementById('data-atual').innerText = new Date().toLocaleDateString('pt-BR');
+            carregarDados();
+            criarLinhaPeca();
+            configurarAssinatura('pad-tecnico');
+            configurarAssinatura('pad-empresa');
+            configurarAssinatura('pad-inpasa');
+            calcularTotal();
+        };
 
-    document.getElementById("searchInput").addEventListener("input", renderTabela);
-    document.getElementById("tipoFilter").addEventListener("change", renderTabela);
-    document.getElementById("potFilter").addEventListener("change", renderTabela);
-
-    carregarExcel();
-  </script>
+        window.onclick = e => {
+            if (!e.target.matches('.input-nome-peca')) {
+                document.querySelectorAll('.suggestions').forEach(s => s.style.display = 'none');
+            }
+        };
+    </script>
 </body>
 </html>
+    
